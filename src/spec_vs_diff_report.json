@@ -1,0 +1,96 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-07T00:29:18.015Z",
+  "summary": "Diff adds a new discovery/pairing/remote UI shell, a cross-platform adapter abstraction with a mock adapter, and a Motoko backend with pairing APIs plus new auth/profile/access-control plumbing. Core discovery UI exists, but several REQ-2 persistence/unpairing and REQ-3 adapter-selection behaviors are not evidenced, and the backend appears to store session keys (sensitive) rather than only non-sensitive paired metadata.",
+  "missing_requirements": [
+    {
+      "id": "REQ-2",
+      "requirement": "Persist paired-device metadata (at minimum: TV identifier, display name, paired timestamp, and a 'paired' flag) in backend canister state; UI can fetch/display previously paired TVs on reload; UI supports unpairing/removing a paired TV and backend state is updated accordingly.",
+      "reason": "Backend pairing state shown stores tv, owner, nonce, created, and a sessionKey, but does not show storing display name or a paired flag. No backend methods/UI hooks are evidenced to list previously paired TVs on reload or to unpair/remove a device.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/hooks/usePairing.ts"
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "requirement": "When the environment is unsupported for real device discovery, the app automatically uses the mock adapter without breaking the UI.",
+      "reason": "Adapter selection is hard-coded to always use the mock adapter (`import.meta.env.DEV || true`), so there is no evidenced environment-based fallback behavior (unsupported -> mock) as specified; it never selects the unsupported adapter.",
+      "evidence": [
+        "frontend/src/crossplatformcode/getAdapter.ts",
+        "frontend/src/crossplatformcode/adapters/WebUnsupportedAdapter.ts"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "Internet Identity authentication flow and UI login/logout button added as a core part of the app.",
+      "reason": "BuildRequest explicitly says auth is a non-goal unless later needed; requirements focus on discovery/pairing/remote/theming, not mandatory login.",
+      "evidence": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/LoginButton.tsx",
+        "frontend/src/hooks/useInternetIdentity.ts",
+        "frontend/src/main.tsx"
+      ]
+    },
+    {
+      "description": "User profile setup/storage feature (name collection) with backend persistence.",
+      "reason": "Not requested by any REQ; adds additional state and UI unrelated to device discovery/pairing/remote control requirements.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/src/components/ProfileSetup.tsx",
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/App.tsx"
+      ]
+    },
+    {
+      "description": "Access control/authorization framework and secret-token initialization mechanism.",
+      "reason": "Not part of the requested functionality; adds an admin token URL param and access-control mixins not mentioned in requirements/constraints.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/src/hooks/useActor.ts"
+      ]
+    },
+    {
+      "description": "Backend storage of pairing session keys (sensitive material) in canister state.",
+      "reason": "Constraints require persisting only non-sensitive paired-device metadata and not storing raw secret keys in plaintext; the backend types include `secureSessionKey` and store `sessionKey` in `completedPairings`.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    }
+  ],
+  "confidence": 0.74,
+  "changed_files": [
+    "all_files_summary.json",
+    "backend/main.mo",
+    "frontend-file-summaries.txt",
+    "frontend/index.css",
+    "frontend/index.html",
+    "frontend/src/App.tsx",
+    "frontend/src/components/LoginButton.tsx",
+    "frontend/src/components/ProfileSetup.tsx",
+    "frontend/src/crossplatformcode/adapters/MockTvAdapter.ts",
+    "frontend/src/crossplatformcode/adapters/WebUnsupportedAdapter.ts",
+    "frontend/src/crossplatformcode/getAdapter.ts",
+    "frontend/src/crossplatformcode/types.ts",
+    "frontend/src/hooks/useActor.ts",
+    "frontend/src/hooks/useInternetIdentity.ts",
+    "frontend/src/hooks/usePairing.ts",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/hooks/useSelectedTv.ts",
+    "frontend/src/hooks/useTvConnection.ts",
+    "frontend/src/index.css",
+    "frontend/src/main.tsx",
+    "frontend/src/screens/DeviceDiscoveryScreen.tsx",
+    "frontend/src/screens/PairingScreen.tsx",
+    "frontend/src/screens/RemoteControlScreen.tsx",
+    "frontend/src/screens/components/RemoteButtonGrid.tsx",
+    "frontend/src/screens/components/TvListItem.tsx",
+    "frontend/src/utils/tvId.ts",
+    "frontend/src/utils/urlParams.ts",
+    "frontend/tailwind.config.js",
+    "project_state.json"
+  ]
+}

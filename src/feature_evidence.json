@@ -1,0 +1,120 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-implement-a-tv-device-discovery-flow-for-a-remote-control-app-provide-a-screen-that-can-scan-for-nearby-tvs-or-where-scanning-is-not-available-allow-manual-entry-and-display-discovered-devices-in-a-list-with-name-identifier-and-connection-status-allowing-the-user-to-select-one-target-tv",
+      "featureTitle": "Implement a TV device discovery flow for a remote-control app: provide a screen that can scan for nearby TVs (or, where scanning is not available, allow manual entry) and display discovered devices in a list with name, identifier, and connection status, allowing the user to select one target TV.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/hooks/useSelectedTv.ts",
+        "frontend/src/screens/DeviceDiscoveryScreen.tsx",
+        "frontend/src/screens/components/TvListItem.tsx",
+        "frontend/src/utils/tvId.ts"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-1"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-create-a-keydiscovery-pairing-key-exchange-workflow-that-establishes-a-secure-session-for-a-selected-tv-initiate-pairing-confirm-complete-pairing-and-persist-the-paired-relationship-metadata-for-later-reconnection",
+      "featureTitle": "Create a 'KeyDiscovery' pairing/key-exchange workflow that establishes a secure session for a selected TV: initiate pairing, confirm/complete pairing, and persist the paired relationship metadata for later reconnection.",
+      "files": [
+        "frontend/src/hooks/usePairing.ts",
+        "frontend/src/screens/DeviceDiscoveryScreen.tsx",
+        "frontend/src/screens/PairingScreen.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-2"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-define-a-cross-platform-connection-interface-module-crossplatformcode-as-a-stable-abstraction-for-discovery-pairing-keydiscovery-connect-disconnect-and-sending-remote-commands-implement-at-least-one-concrete-adapter-and-provide-a-stub-mock-adapter-for-unsupported-environments",
+      "featureTitle": "Define a cross-platform connection interface module ('crossplatformcode') as a stable abstraction for discovery, pairing (KeyDiscovery), connect/disconnect, and sending remote commands; implement at least one concrete adapter and provide a stub/mock adapter for unsupported environments.",
+      "files": [
+        "frontend/src/crossplatformcode/adapters/MockTvAdapter.ts",
+        "frontend/src/crossplatformcode/adapters/WebUnsupportedAdapter.ts",
+        "frontend/src/crossplatformcode/getAdapter.ts",
+        "frontend/src/crossplatformcode/types.ts",
+        "frontend/src/hooks/useTvConnection.ts",
+        "frontend/src/screens/DeviceDiscoveryScreen.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-3"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-a-basic-remote-control-screen-that-sends-a-small-set-of-standard-remote-commands-up-down-left-right-ok-back-volume-volume-mute-home-to-the-currently-connected-tv-via-the-cross-platform-connection-interface",
+      "featureTitle": "Add a basic remote-control screen that sends a small set of standard remote commands (Up/Down/Left/Right/OK/Back/Volume+/Volume-/Mute/Home) to the currently connected TV via the cross-platform connection interface.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/hooks/useTvConnection.ts",
+        "frontend/src/screens/PairingScreen.tsx",
+        "frontend/src/screens/RemoteControlScreen.tsx",
+        "frontend/src/screens/components/RemoteButtonGrid.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-4"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-establish-a-coherent-distinctive-visual-theme-for-the-app-colors-typography-spacing-and-component-styling-and-apply-it-consistently-across-discovery-pairing-keydiscovery-and-remote-control-screens-avoid-blue-purple-as-default",
+      "featureTitle": "Establish a coherent, distinctive visual theme for the app (colors, typography, spacing, and component styling) and apply it consistently across discovery, pairing (KeyDiscovery), and remote-control screens (avoid blue/purple as default).",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/index.css",
+        "frontend/src/screens/DeviceDiscoveryScreen.tsx",
+        "frontend/src/screens/PairingScreen.tsx",
+        "frontend/src/screens/RemoteControlScreen.tsx",
+        "frontend/tailwind.config.js"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-5"
+      ],
+      "confidence": "high"
+    }
+  ]
+}

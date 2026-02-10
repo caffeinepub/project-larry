@@ -1,0 +1,89 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 3,
+  "summary": "Project Larry: a secure Bluetooth phone-to-TV remote control app supporting device discovery, pairing/key exchange, and command sending across major TV brands, with a cross-platform architecture targeting Apple and Microsoft-oriented OS ecosystems where applicable.",
+  "architectural_notes": [
+    "Bluetooth spectrum/frequency hopping is handled by OS/hardware; app should use standard Bluetooth APIs (no direct spectrum control).",
+    "Cross-platform: share core logic where possible, but implement OS-specific Bluetooth layers (and drivers cannot be single-source universal across Windows and macOS)."
+  ],
+  "known_issues": [],
+  "isFixRequest": false,
+  "existing_features": [
+    {
+      "id": "feature-implement-a-tv-device-discovery-flow-for-a-remote-control-app-provide-a-screen-that-can-scan-for-nearby-tvs-or-where-scanning-is-not-available-allow-manual-entry-and-display-discovered-devices-in-a-list-with-name-identifier-and-connection-status-allowing-the-user-to-select-one-target-tv",
+      "title": "Implement a TV device discovery flow for a remote-control app: provide a screen that can scan for nearby TVs (or, where scanning is not available, allow manual entry) and display discovered devices in a list with name, identifier, and connection status, allowing the user to select one target TV.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-keydiscovery-pairing-key-exchange-workflow-that-establishes-a-secure-session-for-a-selected-tv-initiate-pairing-confirm-complete-pairing-and-persist-the-paired-relationship-metadata-for-later-reconnection",
+      "title": "Create a 'KeyDiscovery' pairing/key-exchange workflow that establishes a secure session for a selected TV: initiate pairing, confirm/complete pairing, and persist the paired relationship metadata for later reconnection.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-define-a-cross-platform-connection-interface-module-crossplatformcode-as-a-stable-abstraction-for-discovery-pairing-keydiscovery-connect-disconnect-and-sending-remote-commands-implement-at-least-one-concrete-adapter-and-provide-a-stub-mock-adapter-for-unsupported-environments",
+      "title": "Define a cross-platform connection interface module ('crossplatformcode') as a stable abstraction for discovery, pairing (KeyDiscovery), connect/disconnect, and sending remote commands; implement at least one concrete adapter and provide a stub/mock adapter for unsupported environments.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-basic-remote-control-screen-that-sends-a-small-set-of-standard-remote-commands-up-down-left-right-ok-back-volume-volume-mute-home-to-the-currently-connected-tv-via-the-cross-platform-connection-interface",
+      "title": "Add a basic remote-control screen that sends a small set of standard remote commands (Up/Down/Left/Right/OK/Back/Volume+/Volume-/Mute/Home) to the currently connected TV via the cross-platform connection interface.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-establish-a-coherent-distinctive-visual-theme-for-the-app-colors-typography-spacing-and-component-styling-and-apply-it-consistently-across-discovery-pairing-keydiscovery-and-remote-control-screens-avoid-blue-purple-as-default",
+      "title": "Establish a coherent, distinctive visual theme for the app (colors, typography, spacing, and component styling) and apply it consistently across discovery, pairing (KeyDiscovery), and remote-control screens (avoid blue/purple as default).",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Implement Bluetooth TV device discovery for remote-control use (scan, list devices, select TV).",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Implement pairing/key exchange workflow (\"KeyDiscovery\") and secure connection establishment.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Build a cross-platform connection interface module (shared core) with separate OS-specific adapters where required (Apple/macOS/iOS vs Microsoft/Windows).",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Add multi-brand TV connectivity support (major and reputable minor brands) with command mapping for remote-control actions.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Add code security/obfuscation for the app to hinder spying/reverse engineering.",
+      "reqIds": [],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "project larry",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

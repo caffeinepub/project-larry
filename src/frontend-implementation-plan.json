@@ -1,0 +1,200 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "TV discovery + KeyDiscovery pairing + cross-platform connection abstraction + remote UI",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "summary": "Add a Device Discovery screen that scans (when supported) or supports manual TV entry, lists TVs with name/id/status, and lets the user select a target TV.",
+      "acceptanceCriteria": [
+        "A user can open a 'Device Discovery' screen and initiate discovery with an explicit user action (e.g., a button).",
+        "Discovered TVs are shown in a list with at least: display name, a stable identifier, and a status (e.g., Discovered/Selected/Paired).",
+        "The user can select a discovered TV and the selection is reflected in the UI (e.g., highlighted and shown as 'Selected').",
+        "If runtime/device capabilities prevent scanning (e.g., unsupported environment), the UI provides a manual-add option (name + identifier) and clearly indicates scanning is unavailable."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "create",
+          "description": "Create the app shell and navigation wiring to the 'Device Discovery' screen, plus shared layout for all screens. Use shadcn-ui primitives (e.g., buttons/cards/dialogs) via composition for consistent UI controls. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/screens/DeviceDiscoveryScreen.tsx",
+          "operation": "create",
+          "description": "Implement the Device Discovery screen: explicit 'Scan' action, list of discovered TVs (name/identifier/status), selectable row styling, and a manual-add form shown when scanning is unavailable. Use shadcn-ui form controls and feedback components for list rows, empty states, and validation. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useSelectedTv.ts",
+          "operation": "create",
+          "description": "Add a small state hook (or context) that stores the currently selected TV and exposes setters/selectors for the UI to highlight selection and gate navigation."
+        },
+        {
+          "path": "frontend/src/utils/tvId.ts",
+          "operation": "create",
+          "description": "Add utilities for stable TV identifier display/serialization (e.g., bytes-to-hex or base64) so the UI can consistently show a stable identifier string."
+        },
+        {
+          "path": "frontend/src/screens/components/TvListItem.tsx",
+          "operation": "create",
+          "description": "Create a reusable list item component that renders TV display name, stable identifier, and status badges (Discovered/Selected/Paired/Connected). Use shadcn-ui badge/card patterns via composition. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "summary": "Implement the KeyDiscovery pairing workflow UI for a selected TV, show progress states, and integrate with backend actor calls to persist paired metadata and support reload + unpair actions.",
+      "acceptanceCriteria": [
+        "From a selected TV, a user can start a 'Pair/KeyDiscovery' flow and see progress states (e.g., Starting, Awaiting confirmation, Paired, Failed).",
+        "On successful pairing, the app stores paired-device metadata (at minimum: TV identifier, display name, paired timestamp, and a 'paired' flag) in backend canister state.",
+        "On reload, the UI can fetch and display previously paired TVs from the backend.",
+        "The UI supports unpairing/removing a paired TV and the backend state is updated accordingly."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/screens/PairingScreen.tsx",
+          "operation": "create",
+          "description": "Create the KeyDiscovery pairing screen wired from the selected TV: initiate pairing, display progress states (Starting/Awaiting confirmation/Paired/Failed), and provide actions for confirm/retry/unpair. Use shadcn-ui alert/progress/dialog components via composition for clear status and confirmations. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/usePairing.ts",
+          "operation": "create",
+          "description": "Add a pairing hook that calls backend capabilities through useActor (initiatePairing, confirmPairing, isPaired/getPairing and paired-TV listing/removal if available) and exposes UI-friendly state transitions + errors. Ensure the hook does not persist any secret session material to localStorage/sessionStorage."
+        },
+        {
+          "path": "frontend/src/utils/pairedTvCache.ts",
+          "operation": "create",
+          "description": "Add a non-sensitive local cache helper to store only safe paired-device metadata needed for UX continuity (e.g., tvId string + displayName + lastSeen/pairedAt) and to help bootstrap UI before/while querying backend; do not store raw keys or secrets."
+        },
+        {
+          "path": "frontend/src/backend.d.ts",
+          "operation": "modify",
+          "description": "Update TypeScript backend interface typings to include any pairing-related backend capabilities needed by the UI for listing previously paired TVs and unpair/removal (e.g., listPairedTVs and remove/unpair function), and to type the paired metadata returned for rendering."
+        },
+        {
+          "path": "frontend/src/screens/DeviceDiscoveryScreen.tsx",
+          "operation": "modify",
+          "description": "Enhance discovery screen to merge backend-known pairing state into each discovered/manual TV row (e.g., show Paired badge when backend indicates paired), and provide entry points to start the KeyDiscovery flow for the selected TV. Use shadcn-ui badges/menus via composition. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "summary": "Introduce a stable cross-platform connection interface module ('crossplatformcode') for discovery, KeyDiscovery, connect/disconnect, and sendCommand, with at least one concrete adapter and a deterministic mock adapter for unsupported environments.",
+      "acceptanceCriteria": [
+        "A single TypeScript interface (or equivalent) exists that defines methods for: discover, pair/keyDiscovery, connect, disconnect, and sendCommand.",
+        "At least one adapter implementation is wired into the UI (e.g., a mock adapter that returns deterministic fake TVs for development).",
+        "When the environment is unsupported for real device discovery, the app automatically uses the mock adapter without breaking the UI.",
+        "Swapping adapters requires no changes to UI screens beyond selecting/configuring the adapter."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/crossplatformcode/types.ts",
+          "operation": "create",
+          "description": "Define the core 'crossplatformcode' TypeScript interface and shared types: discover(), pair/keyDiscovery(), connect(), disconnect(), sendCommand(), plus TV descriptor and connection-status types."
+        },
+        {
+          "path": "frontend/src/crossplatformcode/adapters/MockTvAdapter.ts",
+          "operation": "create",
+          "description": "Implement a deterministic mock adapter returning predictable fake TVs, supporting simulated pairing/connect and recording last sent commands for dev/testing (no OS-level drivers claimed)."
+        },
+        {
+          "path": "frontend/src/crossplatformcode/adapters/WebUnsupportedAdapter.ts",
+          "operation": "create",
+          "description": "Implement a stub adapter for unsupported environments that explicitly reports scanning unavailable and returns clear errors for connect/sendCommand; used to drive manual-add UX and safe error states."
+        },
+        {
+          "path": "frontend/src/crossplatformcode/getAdapter.ts",
+          "operation": "create",
+          "description": "Create an adapter selector that auto-chooses the best available adapter for the runtime (e.g., uses mock or unsupported adapter when real discovery is not available) without requiring UI changes."
+        },
+        {
+          "path": "frontend/src/hooks/useTvConnection.ts",
+          "operation": "create",
+          "description": "Create a hook that binds UI screens to the adapter (discover/connect/disconnect/sendCommand), tracks connection state, and provides a stable API so screens don’t need adapter-specific logic."
+        },
+        {
+          "path": "frontend/src/screens/DeviceDiscoveryScreen.tsx",
+          "operation": "modify",
+          "description": "Wire the discovery screen to useTvConnection + crossplatformcode adapter selection, show 'scanning unavailable' messaging when the adapter indicates unsupported discovery, and enable manual-add accordingly. Use shadcn-ui alert/toast patterns via composition. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "summary": "Add a remote-control screen that sends standard remote commands via the connection interface, gated by selected TV, with clear paired/connected indicators and safe error handling.",
+      "acceptanceCriteria": [
+        "Remote-control UI is accessible only when a TV is selected (and indicates whether it is paired/connected).",
+        "Pressing each remote button calls the connection interface 'sendCommand' with a clear command identifier.",
+        "If not connected/paired, pressing remote buttons results in a clear, user-visible error state and does not crash."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/screens/RemoteControlScreen.tsx",
+          "operation": "create",
+          "description": "Create the Remote Control screen with buttons for Up/Down/Left/Right/OK/Back/Volume+/Volume-/Mute/Home; each button maps to a clear command identifier passed to crossplatformcode sendCommand. Use shadcn-ui button/grid layout primitives via composition. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/screens/components/RemoteButtonGrid.tsx",
+          "operation": "create",
+          "description": "Add a reusable command grid component that renders the standard command set and supports disabled/error states. Use shadcn-ui buttons and spacing tokens via composition. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire Remote Control screen into app navigation and guard access: hide/disable route/tab when no TV is selected; surface selected TV name and paired/connected status in the header."
+        },
+        {
+          "path": "frontend/src/hooks/useTvConnection.ts",
+          "operation": "modify",
+          "description": "Add connect/disconnect helpers and connection-state exposure needed by the Remote Control screen, including user-safe error messages when not connected/paired."
+        },
+        {
+          "path": "frontend/src/screens/PairingScreen.tsx",
+          "operation": "modify",
+          "description": "After successful pairing, provide a 'Connect' call-to-action that uses the connection interface to connect to the selected TV and reflects connection state for the Remote Control screen."
+        }
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "summary": "Apply a cohesive non-blue/purple 'living room remote' visual theme across discovery, pairing, and remote screens using Tailwind tokens and shared composition.",
+      "acceptanceCriteria": [
+        "All primary screens share a consistent theme (e.g., neutral/dark 'living room remote' aesthetic) with consistent button, card, and typography styles.",
+        "Theme is applied through Tailwind tokens/classes and shared UI composition without editing immutable UI component sources.",
+        "No default blue/purple theme is used unless explicitly required by user content (not present)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/index.css",
+          "operation": "create",
+          "description": "Create/define global theme tokens (CSS variables used by Tailwind/shadcn theme) for a distinctive dark/neutral remote aesthetic (e.g., charcoal background, warm accent such as amber/green, high-contrast foreground), avoiding blue/purple as primary. Apply consistent base typography and spacing defaults."
+        },
+        {
+          "path": "frontend/tailwind.config.js",
+          "operation": "modify",
+          "description": "Adjust Tailwind theme extensions if needed to support the new brand palette and consistent radii/shadows for the remote aesthetic, keeping shadcn variable-driven colors intact."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Apply consistent layout styling (background, container spacing, typography scale) and reusable header/navigation styling so all screens share the same theme. Use shadcn-ui components via composition (do not edit immutable component sources). Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/screens/DeviceDiscoveryScreen.tsx",
+          "operation": "modify",
+          "description": "Align discovery screen visuals with the shared theme (cards, list rows, primary/secondary button hierarchy, empty states) using Tailwind tokens/classes and composed shadcn-ui components. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/screens/PairingScreen.tsx",
+          "operation": "modify",
+          "description": "Align pairing screen visuals with the shared theme (status panels, progress/error messaging, action buttons) using Tailwind tokens/classes and composed shadcn-ui components. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/screens/RemoteControlScreen.tsx",
+          "operation": "modify",
+          "description": "Align remote screen visuals with the shared theme (button sizing/spacing, command grouping, state indicators) using Tailwind tokens/classes and composed shadcn-ui components. Verify the component's usage instructions before implementing."
+        }
+      ]
+    }
+  ]
+}

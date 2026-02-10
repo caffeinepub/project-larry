@@ -1,0 +1,116 @@
+{
+  "kind": "build_request",
+  "title": "Add TV device discovery + KeyDiscovery cross-platform connection interface",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "Implement a TV device discovery flow for a remote-control app: provide a screen that can scan for nearby TVs (or, where scanning is not available, allow manual entry) and display discovered devices in a list with name, identifier, and connection status, allowing the user to select one target TV.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "You want: device discovery(television set remote control)"
+        ]
+      },
+      "acceptanceCriteria": [
+        "A user can open a 'Device Discovery' screen and initiate discovery with an explicit user action (e.g., a button).",
+        "Discovered TVs are shown in a list with at least: display name, a stable identifier, and a status (e.g., Discovered/Selected/Paired).",
+        "The user can select a discovered TV and the selection is reflected in the UI (e.g., highlighted and shown as 'Selected').",
+        "If runtime/device capabilities prevent scanning (e.g., unsupported environment), the UI provides a manual-add option (name + identifier) and clearly indicates scanning is unavailable."
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "Create a 'KeyDiscovery' pairing/key-exchange workflow that establishes a secure session for a selected TV: initiate pairing, confirm/complete pairing, and persist the paired relationship metadata for later reconnection.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "KeyDiscovery : software connection interface (model) (component)(Driver)"
+        ]
+      },
+      "acceptanceCriteria": [
+        "From a selected TV, a user can start a 'Pair/KeyDiscovery' flow and see progress states (e.g., Starting, Awaiting confirmation, Paired, Failed).",
+        "On successful pairing, the app stores paired-device metadata (at minimum: TV identifier, display name, paired timestamp, and a 'paired' flag) in backend canister state.",
+        "On reload, the UI can fetch and display previously paired TVs from the backend.",
+        "The UI supports unpairing/removing a paired TV and the backend state is updated accordingly."
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "text": "Define a cross-platform connection interface module ('crossplatformcode') as a stable abstraction for discovery, pairing (KeyDiscovery), connect/disconnect, and sending remote commands; implement at least one concrete adapter and provide a stub/mock adapter for unsupported environments.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "“crossplatformcode”"
+        ]
+      },
+      "acceptanceCriteria": [
+        "A single TypeScript interface (or equivalent) exists that defines methods for: discover, pair/keyDiscovery, connect, disconnect, and sendCommand.",
+        "At least one adapter implementation is wired into the UI (e.g., a mock adapter that returns deterministic fake TVs for development).",
+        "When the environment is unsupported for real device discovery, the app automatically uses the mock adapter without breaking the UI.",
+        "Swapping adapters requires no changes to UI screens beyond selecting/configuring the adapter."
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "text": "Add a basic remote-control screen that sends a small set of standard remote commands (Up/Down/Left/Right/OK/Back/Volume+/Volume-/Mute/Home) to the currently connected TV via the cross-platform connection interface.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "device discovery(television set remote control)"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Remote-control UI is accessible only when a TV is selected (and indicates whether it is paired/connected).",
+        "Pressing each remote button calls the connection interface 'sendCommand' with a clear command identifier.",
+        "If not connected/paired, pressing remote buttons results in a clear, user-visible error state and does not crash."
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "text": "Establish a coherent, distinctive visual theme for the app (colors, typography, spacing, and component styling) and apply it consistently across discovery, pairing (KeyDiscovery), and remote-control screens (avoid blue/purple as default).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "device discovery(television set remote control)"
+        ]
+      },
+      "acceptanceCriteria": [
+        "All primary screens share a consistent theme (e.g., neutral/dark 'living room remote' aesthetic) with consistent button, card, and typography styles.",
+        "Theme is applied through Tailwind tokens/classes and shared UI composition without editing immutable UI component sources.",
+        "No default blue/purple theme is used unless explicitly required by user content (not present)."
+      ]
+    }
+  ],
+  "constraints": [
+    "Backend must remain a single Motoko actor in backend/main.mo; only add migration.mo if an upgrade requires state migration.",
+    "Do not edit files under frontend/src/components/ui or other immutablePaths; compose them instead.",
+    "Do not claim to implement OS-level 'drivers' for Windows/macOS; implement an application-level connection abstraction and adapters appropriate for the supported runtime.",
+    "Persist only non-sensitive paired-device metadata in the canister; do not store raw secret keys in plaintext."
+  ],
+  "nonGoals": [
+    "Implementing a real Windows/macOS kernel driver.",
+    "Direct control of radio/spectrum frequency behavior (handled by OS/hardware).",
+    "Third-party auth providers (only Internet Identity if auth is later needed).",
+    "Real-time messaging features (WebSockets/chat/push)."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}

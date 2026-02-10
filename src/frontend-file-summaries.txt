@@ -1,0 +1,21 @@
+{
+  "frontend/src/App.tsx": "Main application shell with tab navigation between Discovery, Pairing, and Remote screens, includes header with login button and profile setup flow for authenticated users.",
+  "frontend/src/screens/DeviceDiscoveryScreen.tsx": "Device discovery screen that allows scanning for TVs or manual entry, displays discovered devices in a list with selection capability, fixed TypeScript type error by wrapping isSelected expression in Boolean().",
+  "frontend/src/screens/PairingScreen.tsx": "KeyDiscovery pairing workflow screen showing pairing progress states (starting, awaiting, paired, failed) with connect functionality after successful pairing.",
+  "frontend/src/screens/RemoteControlScreen.tsx": "Remote control interface displaying connection status and command grid for controlling the selected TV.",
+  "frontend/src/screens/components/TvListItem.tsx": "Reusable TV list item component displaying TV name, identifier, status badge, and selection state.",
+  "frontend/src/screens/components/RemoteButtonGrid.tsx": "Remote control button grid with navigation pad (up/down/left/right/OK), control buttons (back/home), and volume controls.",
+  "frontend/src/components/LoginButton.tsx": "Internet Identity login/logout button with loading states and icon indicators.",
+  "frontend/src/components/ProfileSetup.tsx": "User profile setup modal prompting for name on first login.",
+  "frontend/src/hooks/useQueries.ts": "React Query hooks for backend operations including user profile management and TV pairing functions.",
+  "frontend/src/hooks/useSelectedTv.ts": "Zustand store managing the currently selected TV state across the application.",
+  "frontend/src/hooks/usePairing.ts": "Custom hook encapsulating pairing workflow logic (initiate, confirm, check) with error handling.",
+  "frontend/src/hooks/useTvConnection.ts": "Custom hook managing TV connection adapter operations (discover, connect, disconnect, sendCommand) with state tracking.",
+  "frontend/src/crossplatformcode/types.ts": "TypeScript interfaces defining the cross-platform TV connection adapter contract and shared types.",
+  "frontend/src/crossplatformcode/adapters/MockTvAdapter.ts": "Mock adapter implementation returning deterministic fake TVs for development and testing.",
+  "frontend/src/crossplatformcode/adapters/WebUnsupportedAdapter.ts": "Stub adapter for unsupported environments that returns clear error messages for all operations.",
+  "frontend/src/crossplatformcode/getAdapter.ts": "Adapter selector that automatically chooses the appropriate adapter based on runtime environment.",
+  "frontend/src/utils/tvId.ts": "Utility functions for converting TV identifiers between Uint8Array and human-readable hex string format.",
+  "frontend/src/index.css": "Global styles with OKLCH color system using warm amber accent (hue 85) on dark charcoal background for a distinctive living room remote aesthetic.",
+  "frontend/tailwind.config.js": "Tailwind configuration with custom color tokens, Inter font family, and extended shadows for the remote control theme."
+}
